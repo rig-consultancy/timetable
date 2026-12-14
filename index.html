@@ -75,6 +75,33 @@
   nav .btn { white-space: nowrap; }
   @media (max-width: 380px) { nav .btn:not(.ghost) { display: none; } }
   @media (max-width: 420px) { nav .btn.ghost { margin-left: 0; padding: 7px 10px; } nav .btn:not(.ghost) { margin-left: 8px; padding: 8px 12px; } .brand { font-size: 16px; } }
+  /* App unreachable notice (the app runs on our own computer during the pilot) */
+  .offline { background: #fef3c7; color: #713f12; border-bottom: 1px solid #fcd34d; }
+  .offline .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 10px; padding-bottom: 10px; font-size: 15px; }
+  .offline .wrap > span { flex: 1 1 420px; }
+  .offline a { color: #713f12; font-weight: 700; }
+  .offline button { margin-left: auto; background: transparent; border: 1px solid #d97706; color: #713f12; border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .offline { background: #451a03; color: #fde68a; border-color: #92400e; } .offline a, .offline button { color: #fde68a; } .offline button { border-color: #d97706; } }
+  .offline:focus { outline: 3px solid #d97706; outline-offset: -3px; }
+  .signin-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fef3c7; color: #713f12; font-size: 14px; }
+  .signin-note a { color: #713f12; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .signin-note { background: #451a03; color: #fde68a; } .signin-note a { color: #fde68a; } }
+  [hidden] { display: none !important; }
+
+  /* Email: a small menu, because a plain mailto link does nothing when no email app is set up */
+  .mailpick, .mailpick[open] { position: relative; display: flex; margin: 0; border: 0; background: none; box-shadow: none; border-radius: 0; }
+  .mailpick > summary { list-style: none; cursor: pointer; flex: 1; padding: 12px 20px; font-weight: 650; }
+  .mailpick > summary::after { content: none; }
+  .mailpick > summary::-webkit-details-marker { display: none; }
+  .mailmenu { position: absolute; z-index: 25; left: 0; top: calc(100% + 8px); min-width: 260px; display: grid; gap: 4px; padding: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); text-align: left; }
+  .mailmenu a, .mailmenu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px; color: var(--fg);
+    background: transparent; border: 0; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .mailmenu a:hover, .mailmenu button:hover { background: var(--accent-soft); }
+  .mailaddr { padding: 6px 12px 2px; font-size: 13px; color: var(--muted); user-select: all; }
+  .cta .mailmenu { left: 50%; transform: translateX(-50%); }
+  .copymail.inline { margin-left: 6px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer; }
+
   /* Two ways to work with us */
   .ways { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
   @media (max-width: 760px) { .ways { grid-template-columns: 1fr; } }
@@ -425,6 +452,13 @@
 </svg>
 
 <a class="sr" href="#main">Skip to content</a>
+<div class="offline" id="app-offline" role="status" tabindex="-1" hidden>
+  <div class="wrap">
+    <span><b>The online app is briefly unavailable.</b> During the pilot it runs on our own computer and is sometimes offline.
+      <a href="https://wa.me/918766685471?text=Hello%2C%20I%20tried%20to%20sign%20in%20to%20the%20timetable%20app%20but%20it%20was%20not%20reachable.">Message us on WhatsApp</a> and we'll help straight away, or try again later.</span>
+    <button type="button" id="app-offline-close">Close</button>
+  </div>
+</div>
 <header id="hdr">
   <div class="wrap">
     <a class="brand" href="#top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h9"/></svg></span>Timetable <small>by RIG Consultancy</small></a>
@@ -754,6 +788,7 @@
           </ol>
           <p class="actions"><a class="btn" href="https://app.rigconsultancy.com/sign-in">Sign in</a></p>
           <p class="note">By invitation: pilot colleges get a sign-in from us. Up to 5 coordinators per college; faculty and students need no account.</p>
+          <p class="signin-note" role="status" hidden>The online app is briefly unavailable. <a href="https://wa.me/918766685471?text=Hello%2C%20I%20tried%20to%20sign%20in%20to%20the%20timetable%20app%20but%20it%20was%20not%20reachable.">WhatsApp us</a> and we'll help straight away.</p>
         </div>
       </div>
     </div>
@@ -788,10 +823,18 @@
           <li><b>We need very little data:</b> names of faculty, rooms, divisions and subjects. No student personal data.</li>
           <li><b>A one-page pilot letter</b> sets out what we hold and that we delete it when you ask.</li>
         </ul>
-        <p class="actions" style="margin-top:28px">
-          <a class="btn" href="mailto:info.rigconsultancy@gmail.com?subject=Timetable%20pilot"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email us to join the pilot</a>
+        <div class="actions" style="margin-top:28px">
+          <details class="mailpick">
+            <summary class="btn"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email us to join the pilot</summary>
+            <div class="mailmenu">
+              <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info.rigconsultancy@gmail.com&amp;su=Timetable%20pilot&amp;body=Hello%20RIG%20Consultancy%2C%0A%0AOur%20college%3A%20%0ANumber%20of%20divisions%3A%20%0ANext%20semester%20starts%3A%20%0A" target="_blank" rel="noopener">Write in Gmail</a>
+              <a href="mailto:info.rigconsultancy@gmail.com?subject=Timetable%20pilot">Open my email app</a>
+              <button type="button" class="copymail" data-copy="info.rigconsultancy@gmail.com">Copy address</button>
+              <span class="mailaddr">info.rigconsultancy@gmail.com</span>
+            </div>
+          </details>
           <a class="btn wa" href="https://wa.me/918766685471?text=Hello%2C%20we%20would%20like%20to%20know%20more%20about%20the%20free%20timetable%20pilot."><svg aria-hidden="true"><use href="#i-chat"/></svg>Message us on WhatsApp</a>
-        </p>
+        </div>
         <p class="note">Please tell us your college, roughly how many divisions you have, and when your next semester starts.
           Timetables for a January term are best started in December.</p>
       </div>
@@ -807,7 +850,7 @@
         <p class="sub">This service is run by <b>RIG Consultancy</b>. We build the scheduling system ourselves and make the
           timetables for pilot colleges personally, so you always talk to someone who knows exactly how it works.</p>
         <p class="contact">
-          <span>Email <a href="mailto:info.rigconsultancy@gmail.com">info.rigconsultancy@gmail.com</a></span>
+          <span>Email <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info.rigconsultancy@gmail.com&amp;su=Timetable%20pilot&amp;body=Hello%20RIG%20Consultancy%2C%0A%0AOur%20college%3A%20%0ANumber%20of%20divisions%3A%20%0ANext%20semester%20starts%3A%20%0A" target="_blank" rel="noopener">info.rigconsultancy@gmail.com</a> <button type="button" class="copymail inline" data-copy="info.rigconsultancy@gmail.com">Copy</button></span>
           <span>WhatsApp or call <a href="tel:+918766685471">+91 87666 85471</a></span>
         </p>
       </div>
@@ -842,7 +885,15 @@
       <h2>Next semester's timetable, without the clashes</h2>
       <p>Send us last semester's timetable and we'll show you what the generated one looks like, free.</p>
       <div class="actions">
-        <a class="btn" href="mailto:info.rigconsultancy@gmail.com?subject=Timetable%20pilot"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email us</a>
+        <details class="mailpick">
+            <summary class="btn"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email us</summary>
+            <div class="mailmenu">
+              <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info.rigconsultancy@gmail.com&amp;su=Timetable%20pilot&amp;body=Hello%20RIG%20Consultancy%2C%0A%0AOur%20college%3A%20%0ANumber%20of%20divisions%3A%20%0ANext%20semester%20starts%3A%20%0A" target="_blank" rel="noopener">Write in Gmail</a>
+              <a href="mailto:info.rigconsultancy@gmail.com?subject=Timetable%20pilot">Open my email app</a>
+              <button type="button" class="copymail" data-copy="info.rigconsultancy@gmail.com">Copy address</button>
+              <span class="mailaddr">info.rigconsultancy@gmail.com</span>
+            </div>
+          </details>
         <a class="btn wa" href="https://wa.me/918766685471?text=Hello%2C%20we%20would%20like%20to%20know%20more%20about%20the%20free%20timetable%20pilot."><svg aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp us</a>
       </div>
     </div>
@@ -852,7 +903,7 @@
 <footer>
   <div class="wrap">
     <span>© 2026 RIG Consultancy · Clash-free timetables for colleges and universities</span>
-    <span><a href="https://app.rigconsultancy.com/sign-in">Sign in</a> · <a href="mailto:info.rigconsultancy@gmail.com">info.rigconsultancy@gmail.com</a></span>
+    <span><a href="https://app.rigconsultancy.com/sign-in">Sign in</a> · <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=info.rigconsultancy@gmail.com&amp;su=Timetable%20pilot&amp;body=Hello%20RIG%20Consultancy%2C%0A%0AOur%20college%3A%20%0ANumber%20of%20divisions%3A%20%0ANext%20semester%20starts%3A%20%0A" target="_blank" rel="noopener">info.rigconsultancy@gmail.com</a></span>
   </div>
 </footer>
 
@@ -869,6 +920,55 @@
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
     }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
     els.forEach(function (e) { io.observe(e); });
+  })();
+
+  // Copy the email address (the email menu's "Copy address" and the inline "Copy" buttons).
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.copymail');
+    if (!b) return;
+    var text = b.getAttribute('data-copy'), label = b.textContent;
+    var done = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = label; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt('Email address:', text); });
+    else prompt('Email address:', text);
+  });
+  // Close an open email menu when clicking elsewhere or pressing Escape.
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.mailpick[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('details.mailpick[open]').forEach(function (d) { d.removeAttribute('open'); d.querySelector('summary').focus(); });
+  });
+
+  // The app (app.rigconsultancy.com) runs on our own computer during the pilot. Ask it whether it is up (its
+  // /api/health allows this site to read the answer); when it isn't, say so and keep "Sign in" from opening an error page.
+  (function () {
+    var APP = 'https://app.rigconsultancy.com';
+    var banner = document.getElementById('app-offline');
+    var notes = document.querySelectorAll('.signin-note');
+    function check(ms) {
+      var c = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (c) c.abort(); }, ms || 6000);
+      return fetch(APP + '/api/health', { cache: 'no-store', signal: c ? c.signal : undefined })
+        .then(function (r) { clearTimeout(t); return r.ok; })
+        .catch(function () { clearTimeout(t); return false; });
+    }
+    function show(offline) {
+      banner.hidden = !offline;
+      notes.forEach(function (n) { n.hidden = !offline; });
+    }
+    document.getElementById('app-offline-close').addEventListener('click', function () { banner.hidden = true; });
+    check().then(function (ok) { show(!ok); });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="' + APP + '"]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      check(4000).then(function (ok) {
+        if (ok) { location.href = a.href; return; }
+        show(true);
+        var near = a.parentElement && a.parentElement.parentElement && a.parentElement.parentElement.querySelector('.signin-note');
+        if (near && !near.hidden) near.scrollIntoView({ block: 'nearest' }); else { scrollTo(0, 0); banner.focus(); }
+      });
+    });
   })();
 </script>
 </body>
