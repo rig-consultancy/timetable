@@ -942,6 +942,8 @@
   // The app (app.rigconsultancy.com) runs on our own computer during the pilot. Ask it whether it is up (its
   // /api/health allows this site to read the answer); when it isn't, say so and keep "Sign in" from opening an error page.
   (function () {
+    // Only this address may read the answer (CORS); on a copy (github.io) the check would always fail, so Sign in stays a plain link.
+    if (location.hostname !== 'timetable.rigconsultancy.com') return;
     var APP = 'https://app.rigconsultancy.com';
     var banner = document.getElementById('app-offline');
     var notes = document.querySelectorAll('.signin-note');
